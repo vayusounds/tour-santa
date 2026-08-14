@@ -514,6 +514,9 @@ button:focus-visible {
   gap: 30px;
   padding: 20px 0;
   position: relative;
+  align-items: baseline;
+  --title-size: 17px;
+  --title-lh: 1.05;
 }
 @media (max-width: 680px) {
   .day {
@@ -527,7 +530,6 @@ button:focus-visible {
   font-size: 22px;
   color: var(--red);
   font-weight: 600;
-  padding-top: 2px;
 }
 .day .body {
   position: relative;
@@ -542,7 +544,7 @@ button:focus-visible {
   content: "";
   position: absolute;
   left: -6px;
-  top: 9px;
+  top: calc((var(--title-lh) * var(--title-size) - 11px) / 2);
   width: 11px;
   height: 11px;
   border-radius: 50%;
@@ -561,7 +563,8 @@ button:focus-visible {
 .day h3 {
   font-family: var(--font-manrope), sans-serif;
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--title-size);
+  line-height: var(--title-lh);
   color: #2c231a;
   margin-bottom: 5px;
   letter-spacing: 0;
