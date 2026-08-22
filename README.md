@@ -1,12 +1,17 @@
 # Tour Nepal — Santa Kasa sound-healing retreat
 
 Standalone Next.js (App Router) landing page for the Nepal sound-healing
-tour, built for the future subdomain **tour.vayusounds.com/ua**. It has no
-shared navigation, footer, or i18n with the main vayusounds site — that
-integration is a separate future task.
+tour, served at **tour.vayusounds.com/ru** (Russian) and
+**/ua** (Ukrainian). It has no shared navigation, footer, or i18n with the
+main vayusounds site — that integration is a separate future task.
+
+The root path `/` currently just redirects to `/ru`; it should become a
+real locale picker now that a second locale exists.
 
 Source of design/copy: `tur-nepal-ru.html` (kept in the repo root for
-reference). All Russian copy is final, not placeholder text.
+reference) and `ua-translation.md` (the final Ukrainian copy, mapped
+section by section onto the Russian page). Both are final copy, not
+placeholder text.
 
 ## Stack
 
@@ -22,15 +27,34 @@ reference). All Russian copy is final, not placeholder text.
     hero, and price section.
   - `#tourform-bottom` — the always-visible form at the bottom of the page.
 
+## Locales
+
+`/ru` and `/ua` are the same page in two languages: identical structure,
+ids, classes, images and links — only the visible copy differs.
+
+Each locale is its own **root layout** under a route group, because only a
+root layout may render `<html>` and the two need different `lang`
+attributes (`ru` / `uk`) and different titles. The route group name is in
+parentheses, so it does not appear in the URL.
+
+Text that lives inside client components (nav labels, form placeholders,
+form status messages) is not duplicated per locale — it sits in
+`components/copy.ts`, and the components take a `locale` prop.
+
 ## Project layout
 
 ```
 app/
-  layout.tsx              root layout, fonts, metadata — no nav/footer
-  page.tsx                the entire one-page landing
+  fonts.ts                Cormorant + Manrope, shared by both root layouts
+  (ru)/layout.tsx         root layout for Russian: <html lang="ru">, metadata
+  (ru)/page.tsx           stub: redirects "/" to "/ru"
+  (ru)/ru/page.tsx        the entire one-page landing (Russian)
+  (ua)/layout.tsx         root layout for Ukrainian: <html lang="uk">, metadata
+  (ua)/ua/page.tsx        the same landing page (Ukrainian)
   globals.css             ported palette/typography/sections from the HTML source
-  api/tour-contact/route.ts   Telegram-forwarding endpoint
+  api/tour-contact/route.ts   Telegram-forwarding endpoint, shared by all locales
 components/
+  copy.ts                  per-locale strings for the client components below
   StickyNav.tsx            nav bar, solid-on-scroll
   InquireModalContext.tsx  shared open/close state for the modal
   InquireModal.tsx         "Хочу в Непал" modal (tourform-modal)
@@ -46,7 +70,8 @@ public/tur/                tour photos + logo (copied from tur-assets/)
 Most photos in `public/tur/` are original assets (Santa, avatars, logo,
 monastery exterior, prayer hall). A handful look like professional stock
 and are marked `// TODO(tur): confirm photo rights` at their usage site in
-`app/page.tsx` — confirm licensing before this goes live:
+`app/(ru)/ru/page.tsx` and `app/(ua)/ua/page.tsx` — confirm licensing
+before this goes live:
 
 - `patan-arch.jpg`, `patan-square.jpg`
 - `room-1.jpg`, `room-2.jpg`
@@ -84,10 +109,9 @@ TELEGRAM_CHAT_ID=123456789
    - Never commit these values. `.env.local` is gitignored; only Vercel's
      env var store should hold the real token.
 3. **Attach the domain** — Vercel Dashboard → Project → Settings →
-   Domains → add `tour.vayusounds.com` (and `tour.vayusounds.com/ua` is a
-   path, not a separate domain — it's served by this same deployment once
-   the `/ua` locale routing is added in a later task; for now the domain
-   alone is enough to ship the Russian version at the root).
+   Domains → add `tour.vayusounds.com`. `/ru` and `/ua` are paths under
+   this one domain, not separate domains — both are served by this same
+   deployment.
 4. **DNS** — in whatever DNS provider hosts `vayusounds.com`, add the
    record Vercel shows on the Domains screen for the `tour` subdomain:
    typically a `CNAME` record `tour` → `cname.vercel-dns.com`. If
@@ -96,8 +120,9 @@ TELEGRAM_CHAT_ID=123456789
 5. Wait for DNS propagation and the automatic SSL certificate (Vercel
    issues one via Let's Encrypt once the CNAME resolves) — this is usually
    a few minutes, occasionally longer depending on the registrar's TTL.
-6. Verify: open `https://tour.vayusounds.com`, submit both forms, confirm
-   the Telegram message arrives in the configured chat.
+6. Verify: open `https://tour.vayusounds.com/ru` and `/ua`, submit both
+   forms, confirm the Telegram message arrives in the configured chat, and
+   confirm `https://tour.vayusounds.com/` redirects to `/ru`.
 
 ## Build
 

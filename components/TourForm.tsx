@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
+import { COPY, type Locale } from "./copy";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTACT_DISALLOWED_RE = /[^@+0-9A-Za-z]/g;
@@ -10,14 +11,17 @@ type Status = { text: string; kind: "" | "ok" | "err" };
 export default function TourForm({
   formId,
   defaultMessage = "",
+  locale = "ru",
 }: {
   formId: string;
   defaultMessage?: string;
+  locale?: Locale;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [contact, setContact] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<Status>({ text: "", kind: "" });
+  const t = COPY[locale].form;
 
   function handleContactChange(e: React.ChangeEvent<HTMLInputElement>) {
     setContact(e.target.value.replace(CONTACT_DISALLOWED_RE, ""));
@@ -35,23 +39,20 @@ export default function TourForm({
     if (data.website) return;
 
     if (!data.name) {
-      setStatus({ text: "Укажите, как вас зовут.", kind: "err" });
+      setStatus({ text: t.noName, kind: "err" });
       return;
     }
     if (!data.contact && !data.instagram && !data.email) {
-      setStatus({
-        text: "Оставьте хотя бы один способ связи: Telegram/телефон, Instagram или email.",
-        kind: "err",
-      });
+      setStatus({ text: t.noContact, kind: "err" });
       return;
     }
     if (data.email && !EMAIL_RE.test(data.email)) {
-      setStatus({ text: "Проверьте email — похоже, там опечатка.", kind: "err" });
+      setStatus({ text: t.badEmail, kind: "err" });
       return;
     }
 
     setSubmitting(true);
-    setStatus({ text: "Отправляем…", kind: "" });
+    setStatus({ text: t.sending, kind: "" });
 
     try {
       const res = await fetch("/api/tour-contact", {
@@ -60,17 +61,11 @@ export default function TourForm({
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error("request_failed");
-      setStatus({
-        text: "Готово! Мы получили заявку и скоро напишем вам.",
-        kind: "ok",
-      });
+      setStatus({ text: t.sent, kind: "ok" });
       form.reset();
       setContact("");
     } catch {
-      setStatus({
-        text: "Не получилось отправить. Напишите нам напрямую в Telegram.",
-        kind: "err",
-      });
+      setStatus({ text: t.failed, kind: "err" });
     } finally {
       setSubmitting(false);
     }
@@ -87,27 +82,37 @@ export default function TourForm({
       <input
         type="text"
         name="name"
-        placeholder="Как вас зовут"
+        placeholder={t.namePlaceholder}
         required
         autoComplete="name"
       />
-      <p className="tourform-hint">Оставьте хотя бы один способ связи</p>
+      <p className="tourform-hint">{t.hint}</p>
       <div className="tourform-row3">
         <input
           type="text"
           name="contact"
-          placeholder="TG или телефон"
+          placeholder={t.contactPlaceholder}
           autoComplete="tel"
           inputMode="email"
           value={contact}
           onChange={handleContactChange}
         />
-        <input type="text" name="instagram" placeholder="Instagram" autoComplete="off" />
-        <input type="email" name="email" placeholder="E-mail" autoComplete="email" />
+        <input
+          type="text"
+          name="instagram"
+          placeholder={t.instagramPlaceholder}
+          autoComplete="off"
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder={t.emailPlaceholder}
+          autoComplete="email"
+        />
       </div>
       <textarea
         name="message"
-        placeholder="Вопрос или комментарий (необязательно)"
+        placeholder={t.messagePlaceholder}
         rows={3}
         defaultValue={defaultMessage}
       />
@@ -120,7 +125,7 @@ export default function TourForm({
         aria-hidden="true"
       />
       <button type="submit" className="btn btn-brass tourform-submit" disabled={submitting}>
-        <span className="tourform-btn-text">Отправить заявку</span>
+        <span className="tourform-btn-text">{t.submit}</span>
       </button>
       <p className={`tourform-status${status.kind ? ` ${status.kind}` : ""}`} role="status" aria-live="polite">
         {status.text}

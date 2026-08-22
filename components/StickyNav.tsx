@@ -3,19 +3,13 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useInquireModal } from "./InquireModalContext";
+import { COPY, NAV_HREFS, type Locale } from "./copy";
 import logoNight from "@/public/tur/logo-night.webp";
 
-const NAV_LINKS = [
-  { href: "#course", label: "О курсе" },
-  { href: "#master", label: "Мастер" },
-  { href: "#program", label: "Программа" },
-  { href: "#stay", label: "Проживание" },
-  { href: "#price", label: "Стоимость" },
-];
-
-export default function StickyNav() {
+export default function StickyNav({ locale = "ru" }: { locale?: Locale }) {
   const [solid, setSolid] = useState(false);
   const { open } = useInquireModal();
+  const t = COPY[locale].nav;
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 60);
@@ -30,13 +24,13 @@ export default function StickyNav() {
         <Image src={logoNight} alt="Vayu Sounds" className="logo" priority />
       </a>
       <div className="navlinks">
-        {NAV_LINKS.map((link) => (
-          <a key={link.href} className="lk" href={link.href}>
-            {link.label}
+        {NAV_HREFS.map((href) => (
+          <a key={href} className="lk" href={href}>
+            {t.labels[href]}
           </a>
         ))}
         <button type="button" className="btn btn-brass" onClick={open}>
-          Хочу в Непал
+          {t.cta}
         </button>
       </div>
     </nav>

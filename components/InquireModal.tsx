@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useInquireModal } from "./InquireModalContext";
 import TourForm from "./TourForm";
+import { COPY, type Locale } from "./copy";
 
-export default function InquireModal() {
+export default function InquireModal({ locale = "ru" }: { locale?: Locale }) {
   const { isOpen, close } = useInquireModal();
   const [mounted, setMounted] = useState(false);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const t = COPY[locale].modal;
 
   useEffect(() => {
     if (isOpen) {
@@ -15,8 +17,8 @@ export default function InquireModal() {
       return;
     }
     // keep the backdrop in the DOM long enough for the close transition to play
-    const t = setTimeout(() => setMounted(false), 250);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setMounted(false), 250);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   useEffect(() => {
@@ -56,16 +58,20 @@ export default function InquireModal() {
           type="button"
           className="inquire-close"
           id="inquire-close"
-          aria-label="Закрыть"
+          aria-label={t.close}
           onClick={close}
         >
           ✕
         </button>
         <p className="eyebrow" id="inquire-title">
-          Хочу в Непал!
+          {t.eyebrow}
         </p>
-        <h3 className="inquire-h">Оставьте заявку — напишем вам сами</h3>
-        <TourForm formId="tourform-modal" defaultMessage="Хочу в Непал!" />
+        <h3 className="inquire-h">{t.heading}</h3>
+        <TourForm
+          formId="tourform-modal"
+          locale={locale}
+          defaultMessage={t.prefilledMessage}
+        />
       </div>
     </div>
   );
