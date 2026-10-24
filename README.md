@@ -5,8 +5,8 @@ tour, served at **tour.vayusounds.com/ru** (Russian) and
 **/ua** (Ukrainian). It has no shared navigation, footer, or i18n with the
 main vayusounds site — that integration is a separate future task.
 
-The root path `/` currently just redirects to `/ru`; it should become a
-real locale picker now that a second locale exists.
+The root path `/` has no page of its own: `middleware.ts` looks at the
+request and redirects to `/ru` or `/ua` (see **Locales** below).
 
 Source of design/copy: `tur-nepal-ru.html` (kept in the repo root for
 reference) and `ua-translation.md` (the final Ukrainian copy, mapped
@@ -41,13 +41,31 @@ Text that lives inside client components (nav labels, form placeholders,
 form status messages) is not duplicated per locale — it sits in
 `components/copy.ts`, and the components take a `locale` prop.
 
+### Locale detection on `/`
+
+`middleware.ts` runs on the exact path `/` and nothing else, and picks the
+target with a 307 (per-visitor, so never cached as permanent):
+
+1. `x-vercel-ip-country` header equals `RU` → `/ru`. This header is set by
+   Vercel's edge network; `request.geo` no longer exists (Next.js removed
+   geo/ip from `NextRequest` in 15).
+2. otherwise `Accept-Language` starting with `ru` → `/ru`
+3. otherwise → `/ua` (the default: no geo data, local development,
+   unknown language)
+
+It only reads request headers, so it runs on the Edge runtime with no Node
+built-ins. Note that Next.js 16.3 prints a deprecation warning for the
+`middleware` file convention in favour of `proxy` — the file still works;
+migrate with `npx @next/codemod@canary middleware-to-proxy .` when
+convenient.
+
 ## Project layout
 
 ```
+middleware.ts             locale detection on "/" (Edge runtime)
 app/
   fonts.ts                Cormorant + Manrope, shared by both root layouts
   (ru)/layout.tsx         root layout for Russian: <html lang="ru">, metadata
-  (ru)/page.tsx           stub: redirects "/" to "/ru"
   (ru)/ru/page.tsx        the entire one-page landing (Russian)
   (ua)/layout.tsx         root layout for Ukrainian: <html lang="uk">, metadata
   (ua)/ua/page.tsx        the same landing page (Ukrainian)
@@ -122,7 +140,8 @@ TELEGRAM_CHAT_ID=123456789
    a few minutes, occasionally longer depending on the registrar's TTL.
 6. Verify: open `https://tour.vayusounds.com/ru` and `/ua`, submit both
    forms, confirm the Telegram message arrives in the configured chat, and
-   confirm `https://tour.vayusounds.com/` redirects to `/ru`.
+   confirm `https://tour.vayusounds.com/` redirects by locale — `/ru` from
+   a Russian IP or a Russian browser, `/ua` otherwise.
 
 ## Build
 

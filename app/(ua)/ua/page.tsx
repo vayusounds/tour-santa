@@ -8,6 +8,7 @@ import OpenInquireButton from "@/components/OpenInquireButton";
 import { InquireModalProvider } from "@/components/InquireModalContext";
 
 import santaHoriz from "@/public/tur/santa-horiz.jpg";
+import santaVertical from "@/public/tur/santa-vertical.jpg";
 import santaMasterPortrait from "@/public/tur/santa-master-portrait.jpg";
 import pharpingGuruStatue from "@/public/tur/pharping-guru-statue.jpg";
 import pharpingDeity from "@/public/tur/pharping-deity.jpg";
@@ -67,17 +68,13 @@ export default function Page() {
           <span>
             <b>5 днів / 30 годин</b> навчання чашам
           </span>
-          <span className="dot">·</span>
           <span>При буддійському монастирі</span>
-          <span className="dot">·</span>
           <span>Трипи-екскурсії долиною Катманду</span>
-          <span className="dot">·</span>
           <span>Бутик-готель біля ступи Боуда</span>
-          <span className="dot">·</span>
+          {/* Closes the first row at four facts on a desktop; collapsed by CSS below 1180px. */}
+          <span className="ribbon-break" aria-hidden="true" />
           <span>Підбір і закупівля співочих чаш</span>
-          <span className="dot">·</span>
           <span>Відвідування майстерні «фулмунів»</span>
-          <span className="dot">·</span>
           <span>Можливе продовження в горах</span>
         </div>
       </div>
@@ -86,8 +83,10 @@ export default function Page() {
       <section className="section">
         <div className="wrap video-wrap">
           <YouTubeEmbed
-            videoId="fshzgzPL9Sc"
+            videoId="Hlb1xYcQ2x8"
             title="Курс-ретрит із саундхілінгу в Катманду"
+            poster={santaVertical}
+            playLabel="Дивитися відео про курс"
           />
           <div className="video-txt">
             <p className="eyebrow">Запрошуємо</p>
@@ -573,7 +572,7 @@ export default function Page() {
             <div className="left">
               <ResonanceRings />
               <div className="amount">
-                <span className="cur">$</span>3600
+                <span className="cur">$</span>3900
                 <sup className="fnmark">*</sup>
               </div>
               <div className="per">за участь у подорожі 13–21 лютого</div>

@@ -8,6 +8,7 @@ import OpenInquireButton from "@/components/OpenInquireButton";
 import { InquireModalProvider } from "@/components/InquireModalContext";
 
 import santaHoriz from "@/public/tur/santa-horiz.jpg";
+import santaVertical from "@/public/tur/santa-vertical.jpg";
 import santaMasterPortrait from "@/public/tur/santa-master-portrait.jpg";
 import pharpingGuruStatue from "@/public/tur/pharping-guru-statue.jpg";
 import pharpingDeity from "@/public/tur/pharping-deity.jpg";
@@ -65,17 +66,13 @@ export default function Page() {
           <span>
             <b>5 дней / 30 часов</b> обучения чашам
           </span>
-          <span className="dot">·</span>
           <span>При буддийском монастыре</span>
-          <span className="dot">·</span>
           <span>Трипы-экскурсии по долине Катманду</span>
-          <span className="dot">·</span>
           <span>Бутик-отель возле ступы Боуда</span>
-          <span className="dot">·</span>
+          {/* Closes the first row at four facts on a desktop; collapsed by CSS below 1180px. */}
+          <span className="ribbon-break" aria-hidden="true" />
           <span>Подбор и закупка поющих чаш</span>
-          <span className="dot">·</span>
           <span>Посещение мастерской «фуллмунов»</span>
-          <span className="dot">·</span>
           <span>Возможно продолжение в горах</span>
         </div>
       </div>
@@ -86,6 +83,8 @@ export default function Page() {
           <YouTubeEmbed
             videoId="fshzgzPL9Sc"
             title="Курс-ретрит по саундхилингу в Катманду"
+            poster={santaVertical}
+            playLabel="Смотреть видео о курсе"
           />
           <div className="video-txt">
             <p className="eyebrow">Приглашаем</p>
@@ -571,7 +570,7 @@ export default function Page() {
             <div className="left">
               <ResonanceRings />
               <div className="amount">
-                <span className="cur">$</span>3600
+                <span className="cur">$</span>3900
                 <sup className="fnmark">*</sup>
               </div>
               <div className="per">за участие в путешествии 13–21 февраля</div>
